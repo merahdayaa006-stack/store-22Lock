@@ -1,0 +1,466 @@
+import React, { useState } from 'react';
+import { X, Trash2, Plus, Minus, CreditCard, ShoppingBag, Truck, CheckCircle, Smartphone } from 'lucide-react';
+import { CartItem, AlgerianWilaya } from '../types';
+import { WILAYAS } from '../data';
+
+interface CartDrawerProps {
+  isOpen: boolean;
+  onClose: () => void;
+  cart: CartItem[];
+  onUpdateQuantity: (productId: string, size: string, color: string, quantity: number) => void;
+  onRemoveItem: (productId: string, size: string, color: string) => void;
+  onClearCart: () => void;
+}
+
+export default function CartDrawer({
+  isOpen,
+  onClose,
+  cart,
+  onUpdateQuantity,
+  onRemoveItem,
+  onClearCart,
+}: CartDrawerProps) {
+  if (!isOpen) return null;
+
+  // Checkout Stages: 'cart' | 'checkout' | 'success'
+  const [stage, setStage] = useState<'cart' | 'checkout' | 'success'>('cart');
+  
+  // Checkout Form State
+  const [fullName, setFullName] = useState('');
+  const [phoneNumber, setPhoneNumber] = useState('');
+  const [selectedWilayaCode, setSelectedWilayaCode] = useState(WILAYAS[0].code);
+  const [fullAddress, setFullAddress] = useState('');
+  const [formError, setFormError] = useState('');
+  const [placedOrderRecap, setPlacedOrderRecap] = useState<any>(null);
+
+  // Get active selected Wilaya fee & rate
+  const activeWilaya = WILAYAS.find(w => w.code === selectedWilayaCode) || WILAYAS[0];
+
+  const itemsSubtotal = cart.reduce((sum, item) => sum + (item.product.price * item.quantity), 0);
+  const totalAmount = itemsSubtotal + activeWilaya.shippingFee;
+
+  // Form Validation and submission handler
+  const handlePlaceOrder = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!fullName.trim() || !phoneNumber.trim() || !fullAddress.trim()) {
+      setFormError('الرجاء ملء جميع الحقول المطلوبة لضمان شحن طلبكِ.');
+      return;
+    }
+    // Simple algerian phone check (starts with 05, 06, 07 or 213, etc.)
+    if (!/^(05|06|07|213|\+213)[0-9]{7,9}$/.test(phoneNumber.replace(/\s/g, ''))) {
+      setFormError('الرجاء إدخال رقم هاتف جزائري صحيح (مثال: 0673527872).');
+      return;
+    }
+
+    setFormError('');
+    
+    // Save details to recap before clearing
+    const orderDetails = {
+      fullName,
+      phoneNumber,
+      wilaya: activeWilaya.name,
+      address: fullAddress,
+      items: [...cart],
+      subtotal: itemsSubtotal,
+      shipping: activeWilaya.shippingFee,
+      total: totalAmount,
+      date: new Date().toLocaleDateString('ar-DZ')
+    };
+
+    setPlacedOrderRecap(orderDetails);
+    setStage('success');
+  };
+
+  // Generate perfect custom WhatsApp layout text to send to 0673527872 on order placement
+  const triggerWhatsAppRedirect = () => {
+    if (!placedOrderRecap) return;
+
+    const whatsappNumber = '213673527872'; // Algerian code format without leading zero
+    
+    // Build beautiful text recap
+    let message = `*طلب شراء جديد من متجر Lock 22* 🛒✨\n\n`;
+    message += `👤 *الاسم الكامل:* ${placedOrderRecap.fullName}\n`;
+    message += `📞 *رقم الهاتف:* ${placedOrderRecap.phoneNumber}\n`;
+    message += `📍 *الولاية:* ${placedOrderRecap.wilaya}\n`;
+    message += `🏠 *العنوان الكامل:* ${placedOrderRecap.address}\n\n`;
+    message += `🎁 *تفاصيل الطلبية:*\n`;
+
+    placedOrderRecap.items.forEach((item: CartItem, idx: number) => {
+      message += `${idx + 1}. *${item.product.name}*\n`;
+      message += `   - القياس: ${item.selectedSize} | اللون: ${item.selectedColor}\n`;
+      message += `   - الكمية: ${item.quantity} × ${item.product.price} د.ج\n`;
+    });
+
+    message += `\n💵 *المجموع الفرعي:* ${placedOrderRecap.subtotal} د.ج\n`;
+    message += `🚚 *تكلفة شحن الولاية:* ${placedOrderRecap.shipping === 0 ? 'مجاني' : `${placedOrderRecap.shipping} د.ج`}\n`;
+    message += `💰 *الإجمالي النهائي:* *${placedOrderRecap.total} د.ج*\n\n`;
+    message += `🏷️ *طريقة الدفع:* الدفع نقداً عند الاستلام 🤝\n`;
+    message += `الرجاء تأكيد استلام طلبيتي وتجهيزها للشحن قريباً!`;
+
+    const encodedMessage = encodeURIComponent(message);
+    const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodedMessage}`;
+    window.open(whatsappUrl, '_blank');
+  };
+
+  const resetAllDrawers = () => {
+    onClearCart();
+    setStage('cart');
+    setFullName('');
+    setPhoneNumber('');
+    setFullAddress('');
+    setPlacedOrderRecap(null);
+    onClose();
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 overflow-hidden" id="cart-drawer-overlay">
+      {/* Black backdrop screen */}
+      <div className="absolute inset-0 bg-black/60 backdrop-blur-xs" onClick={stage !== 'success' ? onClose : undefined} />
+
+      <div className="absolute inset-y-0 left-0 max-w-full flex pl-0" dir="rtl">
+        {/* Slidable Drawer element (matches pink, gold and dark textures) */}
+        <div className="w-screen max-w-md bg-white shadow-2xl flex flex-col justify-between" id="cart-drawer-container">
+          
+          {/* Drawer Header */}
+          <div className="px-6 py-5 border-b border-brand-pink bg-brand-black text-white flex items-center justify-between select-none">
+            <div className="flex items-center gap-2">
+              <ShoppingBag className="w-5 h-5 text-brand-gold" />
+              <h2 className="text-lg font-bold font-cairo">
+                {stage === 'cart' ? 'حقيبة المشتريات' : stage === 'checkout' ? 'إتمام الطلب السريع' : 'تم تأكيد طلبكِ!'}
+              </h2>
+            </div>
+            {stage !== 'success' && (
+              <button
+                onClick={onClose}
+                className="p-1 hover:bg-neutral-800 rounded-full transition-colors text-brand-pink hover:text-brand-gold focus:outline-none"
+              >
+                <X className="w-6 h-6" />
+              </button>
+            )}
+          </div>
+
+          {/* Drawer Scrollable Content Body */}
+          <div className="flex-grow overflow-y-auto px-6 py-5">
+            {stage === 'cart' && (
+              <>
+                {cart.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center h-[50vh] text-center space-y-4 select-none">
+                    <div className="w-20 h-20 rounded-full bg-brand-pink flex items-center justify-center text-brand-gold-dark">
+                      <ShoppingBag className="w-10 h-10" />
+                    </div>
+                    <h3 className="text-lg font-bold font-cairo text-brand-black">حقيبة التسوق فارغة</h3>
+                    <p className="text-xs text-neutral-400 font-tajawal max-w-xs">
+                      أضيفي أرقى الفساتين والحجابات التركية الفخمة إلى الحقيبة واكتشفي جمالكِ الاستثنائي اليوم.
+                    </p>
+                    <button
+                      onClick={onClose}
+                      className="bg-brand-gold text-brand-black text-xs font-bold font-cairo px-6 py-3 rounded-full mt-4 hover:bg-brand-gold-dark transition-all focus:outline-none"
+                    >
+                      تصفحي المعرض
+                    </button>
+                  </div>
+                ) : (
+                  <div className="space-y-4" id="cart-items-list">
+                    {cart.map((item, idx) => (
+                      <div
+                        key={`${item.product.id}-${item.selectedSize}-${item.selectedColor}`}
+                        className="flex gap-4 p-3 bg-brand-pink/20 rounded-xl border border-brand-pink/50 group hover:border-brand-gold/30 transition-colors"
+                        id={`cart-item-row-${idx}`}
+                      >
+                        {/* Cutest Thumbnail Preview */}
+                        <div className="relative w-20 h-24 rounded-lg overflow-hidden bg-white border border-brand-pink flex-shrink-0">
+                          <img src={item.product.image} alt={item.product.name} className="w-full h-full object-cover" />
+                        </div>
+
+                        {/* Description / Actions */}
+                        <div className="flex-grow flex flex-col justify-between text-right">
+                          <div>
+                            <h4 className="text-sm font-bold text-brand-black font-cairo line-clamp-1">
+                              {item.product.name}
+                            </h4>
+                            {/* Selected attributes info badges */}
+                            <div className="flex flex-wrap gap-2 mt-1">
+                              <span className="bg-white px-2 py-0.5 rounded text-[10px] text-neutral-500 border border-brand-pink/60">
+                                المقاس: {item.selectedSize}
+                              </span>
+                              <span className="bg-white px-2 py-0.5 rounded text-[10px] text-neutral-500 border border-brand-pink/60">
+                                اللون: {item.selectedColor}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center justify-between gap-2 mt-2">
+                            {/* Quantity buttons */}
+                            <div className="flex items-center bg-white border border-brand-pink rounded-lg overflow-hidden h-8" id={`qty-counter-${idx}`}>
+                              <button
+                                onClick={() => onUpdateQuantity(item.product.id, item.selectedSize, item.selectedColor, item.quantity - 1)}
+                                className="px-2 hover:bg-brand-pink text-neutral-500 transition-colors focus:outline-none h-full"
+                              >
+                                <Minus className="w-3 h-3" />
+                              </button>
+                              <span className="px-3.5 text-xs font-mono font-bold text-neutral-800 text-center min-w-8">
+                                {item.quantity}
+                              </span>
+                              <button
+                                onClick={() => onUpdateQuantity(item.product.id, item.selectedSize, item.selectedColor, item.quantity + 1)}
+                                className="px-2 hover:bg-brand-pink text-neutral-500 transition-colors focus:outline-none h-full"
+                              >
+                                <Plus className="w-3 h-3" />
+                              </button>
+                            </div>
+
+                            {/* Cost and Delete trigger */}
+                            <div className="flex items-center gap-3">
+                              <span className="text-sm font-extrabold text-brand-black font-mono">
+                                {(item.product.price * item.quantity).toLocaleString('ar-DZ')} د.ج
+                              </span>
+                              <button
+                                onClick={() => onRemoveItem(item.product.id, item.selectedSize, item.selectedColor)}
+                                className="text-neutral-400 hover:text-rose-500 hover:scale-105 p-1 transition-all focus:outline-none"
+                                title="إزالة من السلة"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </>
+            )}
+
+            {stage === 'checkout' && (
+              <form onSubmit={handlePlaceOrder} className="space-y-5 text-right font-tajawal" id="checkout-rapid-form">
+                
+                <div className="bg-brand-pink/30 p-4 rounded-xl border border-brand-gold/15 space-y-1.5 select-none">
+                  <h4 className="text-xs font-bold text-brand-black font-cairo">الدفع المقبول:</h4>
+                  <p className="text-xs text-brand-gold-dark font-semibold leading-relaxed">
+                     الدفع نقداً عند استلام طلبيتكِ من يد موزع البريد أو الموزع الخاص بنا (الدفع عند الاستلام COD).
+                  </p>
+                </div>
+
+                {/* Form fields */}
+                <div className="space-y-4">
+                  {/* Full Name input */}
+                  <div className="space-y-1">
+                    <label htmlFor="checkout-name" className="block text-xs font-bold text-neutral-600 font-cairo">
+                      الاسم واللقب بالكامل *
+                    </label>
+                    <input
+                      type="text"
+                      id="checkout-name"
+                      required
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      placeholder="مثال: مريم بوعلام"
+                      className="w-full bg-neutral-50 border border-neutral-200 focus:border-brand-gold rounded-lg px-4 py-2.5 text-xs text-brand-black focus:outline-none transition-colors"
+                    />
+                  </div>
+
+                  {/* Phone number input */}
+                  <div className="space-y-1">
+                    <label htmlFor="checkout-phone" className="block text-xs font-bold text-neutral-600 font-cairo">
+                      رقم الهاتف والواتساب *
+                    </label>
+                    <input
+                      type="tel"
+                      id="checkout-phone"
+                      required
+                      value={phoneNumber}
+                      onChange={(e) => setPhoneNumber(e.target.value)}
+                      placeholder="مثال: 0673527872"
+                      className="w-full bg-neutral-50 border border-neutral-200 focus:border-brand-gold rounded-lg px-4 py-2.5 text-xs text-brand-black focus:outline-none transition-colors"
+                    />
+                  </div>
+
+                  {/* Wilaya select dropdown */}
+                  <div className="space-y-1">
+                    <label htmlFor="checkout-wilaya" className="block text-xs font-bold text-neutral-600 font-cairo">
+                      الولاية ومصاريف التوصيل *
+                    </label>
+                    <select
+                      id="checkout-wilaya"
+                      value={selectedWilayaCode}
+                      onChange={(e) => setSelectedWilayaCode(e.target.value)}
+                      className="w-full bg-neutral-50 border border-neutral-200 focus:border-brand-gold rounded-lg px-3 py-2.5 text-xs text-brand-black font-semibold focus:outline-none transition-colors"
+                    >
+                      {WILAYAS.map((wilaya) => (
+                        <option key={wilaya.code} value={wilaya.code}>
+                          {wilaya.name} ({wilaya.shippingFee === 0 ? 'توصيل مجاني 🎁' : `+${wilaya.shippingFee} د.ج`})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {/* Full address details */}
+                  <div className="space-y-1">
+                    <label htmlFor="checkout-address" className="block text-xs font-bold text-neutral-600 font-cairo">
+                      العنوان الكامل للتوصيل *
+                    </label>
+                    <textarea
+                      id="checkout-address"
+                      required
+                      rows={3}
+                      value={fullAddress}
+                      onChange={(e) => setFullAddress(e.target.value)}
+                      placeholder="شارع الأمير عبد القادر، رقم المنزل، سيدي بلعباس..."
+                      className="w-full bg-neutral-50 border border-neutral-200 focus:border-brand-gold rounded-lg px-4 py-2.5 text-xs text-brand-black focus:outline-none transition-colors"
+                    />
+                  </div>
+                </div>
+
+                {formError && (
+                  <p className="bg-rose-50 text-rose-600 text-xs font-semibold p-3.5 rounded-lg border border-rose-100 leading-normal" id="checkout-error-banner">
+                    ⚠️ {formError}
+                  </p>
+                )}
+
+                <button type="submit" className="hidden" id="submit-order-dummy-btn" />
+              </form>
+            )}
+
+            {stage === 'success' && placedOrderRecap && (
+              <div className="text-center py-6 space-y-6 select-none text-brand-dark-text" id="success-stage-container">
+                <div className="flex justify-center">
+                  <CheckCircle className="w-16 h-16 text-emerald-500 animate-bounce" />
+                </div>
+                
+                <div className="space-y-2">
+                  <h3 className="text-xl font-extrabold font-cairo text-brand-black">تم تسجيل طلبكِ بنجاح! 🎉</h3>
+                  <p className="text-xs text-neutral-500 font-tajawal max-w-sm mx-auto leading-relaxed">
+                     شكراً لثقتكِ بمتجر <b>Lock 22</b>. قمنا بحفظ تفاصيل الطلبية وتوصيلكِ مجانياً بسيدي بلعباس، أو حسب تسعيرة ولايتكِ.
+                  </p>
+                </div>
+
+                {/* Structured order receipt recap */}
+                <div className="bg-brand-pink/30 p-5 rounded-2xl border border-brand-pink text-right space-y-3.5 text-xs font-tajawal">
+                  <div className="flex justify-between pb-2 border-b border-brand-pink/50">
+                    <span className="text-neutral-500">الاسم واللقب:</span>
+                    <span className="font-extrabold text-brand-black">{placedOrderRecap.fullName}</span>
+                  </div>
+                  <div className="flex justify-between pb-2 border-b border-brand-pink/50">
+                    <span className="text-neutral-500">الولاية المستهدفة:</span>
+                    <span className="font-extrabold text-brand-black">{placedOrderRecap.wilaya}</span>
+                  </div>
+                  <div className="flex justify-between pb-2 border-b border-brand-pink/50">
+                    <span className="text-neutral-500">العنوان:</span>
+                    <span className="font-semibold text-brand-black">{placedOrderRecap.address}</span>
+                  </div>
+                  <div className="flex justify-between pt-1">
+                    <span className="text-neutral-600 font-bold">الإجمالي المفوتر:</span>
+                    <span className="text-base font-extrabold text-brand-gold-dark font-mono">{placedOrderRecap.total} د.ج</span>
+                  </div>
+                </div>
+
+                {/* Algerian WhatsApp Order confirmation patterns */}
+                <div className="bg-neutral-900 text-white rounded-2xl p-4 text-xs text-right border border-brand-gold/30 mt-2 space-y-3">
+                  <div className="flex items-center gap-2 text-brand-gold">
+                    <Smartphone className="w-4 h-4 flex-shrink-0" />
+                    <span className="font-bold">تأكيد سريع بنقرة واحدة عبر الواتساب:</span>
+                  </div>
+                  <p className="text-neutral-300 leading-relaxed font-tajawal">
+                     تسهيلاً لكِ، نوصي بشدة بالضغط على زر الواتساب بالأسفل لإرسال ملخص الطلب وحجزه فوراً. فريقنا مستعد لتأكيد تجهيز شحنتكِ!
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Drawer footer / summaries */}
+          {cart.length > 0 && (
+            <div className="px-6 py-5 border-t border-brand-pink bg-neutral-50" id="cart-drawer-footer">
+              {stage !== 'success' && (
+                <div className="space-y-4 mb-5">
+                  <div className="space-y-1.5 text-xs text-neutral-500 font-tajawal">
+                    {/* Items Subtotal info */}
+                    <div className="flex justify-between">
+                      <span>مجموع المشتريات ({cart.reduce((s, i) => s + i.quantity, 0)} قطع):</span>
+                      <span className="font-mono text-brand-black font-bold">{itemsSubtotal.toLocaleString('ar-DZ')} د.ج</span>
+                    </div>
+
+                    {/* Shipping fee */}
+                    <div className="flex justify-between">
+                      <span className="flex items-center gap-1.5">
+                        <Truck className="w-3.5 h-3.5 text-brand-gold-dark" />
+                        <span>تكلفة التوصيل بموزع البريد:</span>
+                      </span>
+                      <span className="font-mono text-brand-black font-bold">
+                        {stage === 'checkout' 
+                          ? activeWilaya.shippingFee === 0 ? 'مجاني 🎁' : `${activeWilaya.shippingFee.toLocaleString('ar-DZ')} د.ج`
+                          : 'يحدد عند إدخال ولايتكِ'
+                        }
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Grand total amounts */}
+                  <div className="flex justify-between pt-3 border-t border-brand-pink/50 text-right">
+                    <span className="text-sm font-bold font-cairo text-brand-black">المجموع الإجمالي النهائي:</span>
+                    <span className="text-xl font-extrabold text-brand-gold-dark font-mono">
+                      {(stage === 'checkout' ? totalAmount : itemsSubtotal).toLocaleString('ar-DZ')} <span className="text-xs font-cairo">د.ج</span>
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {/* Action toggles inside drawers */}
+              {stage === 'cart' && (
+                <button
+                  onClick={() => setStage('checkout')}
+                  className="w-full bg-brand-black hover:bg-brand-black/90 text-white font-bold font-cairo py-3.5 rounded-full transition-all flex items-center justify-center gap-2 shadow-lg focus:outline-none"
+                >
+                  <CreditCard className="w-4 h-4 text-brand-gold" />
+                  <span>الذهاب لطلب الشراء السريع</span>
+                </button>
+              )}
+
+              {stage === 'checkout' && (
+                <div className="flex gap-3">
+                  <button
+                    onClick={() => {
+                      setFormError('');
+                      setStage('cart');
+                    }}
+                    className="w-1/3 border border-neutral-300 hover:border-brand-black text-neutral-600 hover:text-brand-black font-semibold font-cairo py-3.5 rounded-full transition-all focus:outline-none"
+                  >
+                    العودة للسلة
+                  </button>
+                  <button
+                    onClick={() => {
+                      const trigger = document.getElementById('submit-order-dummy-btn');
+                      trigger?.click();
+                    }}
+                    className="w-2/3 bg-brand-gold hover:bg-brand-gold-dark text-brand-black font-extrabold font-cairo py-3.5 rounded-full transition-all flex items-center justify-center gap-2 shadow-lg focus:outline-none"
+                  >
+                    <span>تأكيد الطلب وشحنها الآن</span>
+                  </button>
+                </div>
+              )}
+
+              {stage === 'success' && (
+                <div className="space-y-2.5">
+                  <button
+                    onClick={triggerWhatsAppRedirect}
+                    className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold font-cairo py-4 rounded-full transition-all flex items-center justify-center gap-2.5 shadow-lg focus:outline-none transform hover:scale-[1.01] active:scale-95"
+                  >
+                    <Smartphone className="w-5 h-5 fill-current" />
+                    <span>تأكيد عبر واتساب ومتابعة شحنتي</span>
+                  </button>
+                  <button
+                    onClick={resetAllDrawers}
+                    className="w-full text-center text-xs font-bold text-neutral-500 hover:text-brand-black py-2.5 transition-colors focus:outline-none"
+                  >
+                    مواصلة التسوق وتصفح المزيد
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
+        </div>
+      </div>
+    </div>
+  );
+}

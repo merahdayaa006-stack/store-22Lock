@@ -1,0 +1,293 @@
+import { Product, Review, AlgerianWilaya } from './types';
+
+export const WILAYAS: AlgerianWilaya[] = [
+  { code: '22', name: 'سيدي بلعباس - Sidi Bel Abbès', shippingFee: 0 }, // Local delivery free
+  { code: '31', name: 'وهران - Oran', shippingFee: 400 },
+  { code: '16', name: 'الجزائر العاصمة - Alger', shippingFee: 500 },
+  { code: '25', name: 'قسنطينة - Constantine', shippingFee: 600 },
+  { code: '09', name: 'البليدة - Blida', shippingFee: 400 },
+  { code: '13', name: 'تلمسان - Tlemcen', shippingFee: 400 },
+  { code: '29', name: 'معسكر - Mascara', shippingFee: 300 },
+  { code: '14', name: 'تيارت - Tiaret', shippingFee: 300 },
+  { code: '35', name: 'بومرداس - Boumerdès', shippingFee: 500 },
+  { code: '19', name: 'سطيف - Sétif', shippingFee: 600 },
+];
+
+export const PRODUCTS: Product[] = [
+  {
+    id: 'l22-dress-warda',
+    name: 'فستان وردة الأنيق - الستان الملكي دابل جيرجيت',
+    category: 'dresses',
+    price: 8900,
+    originalPrice: 11000,
+    image: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600&auto=format&fit=crop&q=80',
+    images: [
+      'https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600&auto=format&fit=crop&q=80',
+      'https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?w=600&auto=format&fit=crop&q=80'
+    ],
+    description: 'فستان تركي طويل ومحتشم ومصنوع من أجود خامات الستان الناعم ومزين بتفاصيل الكسرات الأنيقة ليمنحك إطلالة ملكية في سهراتك وأعيادك.',
+    details: [
+      'الخامة الممتازة: ستان واريور تركي عالي الجودة ومقاوم للتجعد',
+      'التصميم: ياقة كلاسيكية مغلقة بأناقة مع أكمام مكشكشة مرنة',
+      'الطول: فستان طويل بكسرات انسيابية تضفي لمسة فخامة',
+      'بلد المنشأ: مستورد حصرياً من تركيا لصالح متجر Lock 22'
+    ],
+    sizes: ['38', '40', '42', '44', '46'],
+    colors: [
+      { name: 'وردي ناعم', hex: '#f4b2b0' },
+      { name: 'أسود فاخر', hex: '#111111' },
+      { name: 'ذهبي شامبين', hex: '#e2cb9b' }
+    ],
+    rating: 4.9,
+    inStock: true,
+    isNew: true,
+    isBestSeller: true
+  },
+  {
+    id: 'l22-set-yasmin',
+    name: 'طقم الياسمين الراقي - قطعتين حرير كريب',
+    category: 'sets',
+    price: 12500,
+    image: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=600&auto=format&fit=crop&q=80',
+    images: [
+      'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=600&auto=format&fit=crop&q=80',
+      'https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=600&auto=format&fit=crop&q=80'
+    ],
+    description: 'طقم قطعتين عصري بتنسيق راقي يجمع بين التونيك الطويل المتناسق والبنطال الفاخر الواسع، مصمم خصيصاً للمرأة الجزائرية العصرية المحبة للتميز اليومي.',
+    details: [
+      'الخامة: كريب حرير مستورد ممتاز يناسب الصيف والخريف',
+      'المكونات: تونيك واسع مع أزرار ذهبية مخفية وبنطال بقصة مستقيمة ومريحة',
+      'الميزات: يتميز بخفة حركته المناسبة للمناسبات المختلفة والطلعات الراقية',
+      'قصة فضفاضة توافق معايير الحشمة المودرن'
+    ],
+    sizes: ['38', '40', '42', '44'],
+    colors: [
+      { name: 'زهري خوخي ملائكي', hex: '#ecc0bb' },
+      { name: 'أبيض لؤلؤي', hex: '#faf9f6' },
+      { name: 'أسود كلاسيك غامق', hex: '#1a1a1a' }
+    ],
+    rating: 4.8,
+    inStock: true,
+    isNew: true
+  },
+  {
+    id: 'l22-hijab-chiffon',
+    name: 'شيلة الشيفون التركي الفاخر بلؤلؤ ناعم',
+    category: 'hijabs',
+    price: 2400,
+    originalPrice: 3200,
+    image: 'https://images.unsplash.com/photo-1609357605129-26f69add5d6e?w=600&auto=format&fit=crop&q=80',
+    images: [
+      'https://images.unsplash.com/photo-1609357605129-26f69add5d6e?w=600&auto=format&fit=crop&q=80'
+    ],
+    description: 'حجاب شيفون برميوم ناعم وأنيق، خفيف على الرأس ومطرز بأطراف ذهبية دقيقة وحبيبات اللؤلؤ الموزعة بجمال متناسق لتزيين حضورك اليومي والمناسباتي.',
+    details: [
+      'النوع: شيفون جورجيت عالي الجودة دبل سكن ثنيات',
+      'التصميم: أطراف مطرزة بخيوط ذهبية كلاسيكية فريدة',
+      'المقاس: 75سم * 185سم لتغطية كاملة مريحة وثابتة',
+      'الأداء الكلي: ثابت جداً على الرأس مع ملمس ناعم مضاد للانزلاق'
+    ],
+    sizes: ['قياس موحد'],
+    colors: [
+      { name: 'وردي ناعم غباري', hex: '#e8b8be' },
+      { name: 'أبيض ثلجي', hex: '#ffffff' },
+      { name: 'البيج الملكي الدافئ', hex: '#decbb7' }
+    ],
+    rating: 5.0,
+    inStock: true,
+    isBestSeller: true
+  },
+  {
+    id: 'l22-dress-andalusia',
+    name: 'عباءة وفستان الأندلس المطرز يدوياً بالذهبي',
+    category: 'dresses',
+    price: 14800,
+    originalPrice: 17500,
+    image: 'https://images.unsplash.com/photo-1618244972963-dbee1a7edc95?w=600&auto=format&fit=crop&q=80',
+    images: [
+      'https://images.unsplash.com/photo-1618244972963-dbee1a7edc95?w=600&auto=format&fit=crop&q=80'
+    ],
+    description: 'تحفة تراثية أندلسية بروح معاصرة، فستان دبل بيس بطيات واسعة محاكة بخيوط الحرير والقصات الذهبية المميزة ومرفق بحزام ناعم يبرز الفخامة العربية.',
+    details: [
+      'الخامة الممتازة: من الكتان الإيطالي وحرير كريب الأصيل',
+      'التطريز: تطريز ذهبي يدوي فريد مستوحى من الخط المغربي والأندلسي',
+      'مناسب للمناسبات العرقية والأعياد الكبرى',
+      'متوفر بكميات جد محدودة لضمان حصرية إطلالاتك'
+    ],
+    sizes: ['40', '42', '44', '46', '48'],
+    colors: [
+      { name: 'أسود مطلي بالذهب', hex: '#0f0f0f' },
+      { name: 'أوف وايت ناصع مع ذهبي', hex: '#fdfcf7' }
+    ],
+    rating: 4.9,
+    inStock: true,
+    isNew: false,
+    isBestSeller: true
+  },
+  {
+    id: 'l22-set-chiffon-suite',
+    name: 'بدلة أوركيد الكلاسيكية المستوحاة من العطور',
+    category: 'sets',
+    price: 13900,
+    image: 'https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=600&auto=format&fit=crop&q=80',
+    images: [
+      'https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=600&auto=format&fit=crop&q=80'
+    ],
+    description: 'بدلة نسائية فاخرة من قطعتين تتميز بالجاذبية والنقاء الفكري. قصة ميرلين تركي بقماش ناعم وخيوط الحرير لمزيد من الهدوء والرونق العصري.',
+    details: [
+      'التصميم: سترة واسعة منسدلة مع ياقة مائلة أنيقة وبنطال عريض مزود بخصر مرن',
+      'الخامة: دبل جيرجيت تركي دافئ وخفيف الوزن',
+      'مناسب للجامعة، العمل الراقي والمقابلات الهامة',
+      'تمنحك قواماً متناسقاً وثقة لا تضاهى'
+    ],
+    sizes: ['38', '40', '42', '44', '46'],
+    colors: [
+      { name: 'أبيض كريمي لؤلؤي', hex: '#f7f6f0' },
+      { name: 'زهري عتيق رقيق', hex: '#dda0a5' },
+      { name: 'أسود معلق', hex: '#111' }
+    ],
+    rating: 4.7,
+    inStock: true,
+    isNew: true
+  },
+  {
+    id: 'l22-hijab-satin',
+    name: 'حجاب الستان الإيطالي اللامع ذو الوجهين',
+    category: 'hijabs',
+    price: 3600,
+    image: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600&auto=format&fit=crop&q=80',
+    images: [
+      'https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600&auto=format&fit=crop&q=80'
+    ],
+    description: 'شال ستان حريري ذو وجهين مختلفين من درجات النود والوردي من جهة والذهبي الفخم من جهة أخرى، يمنحك التنوع واللمعان المبهر في أمسياتك الساحرة.',
+    details: [
+      'الخامة: الحرير الطبيعي بخلط الستان الإيطالي الفاخر',
+      'المزايا: لمعان رقيق يبرز جمال العينين ويعطي الهيبة للأطقم الأنيقة',
+      'مقاس ثابت عريض يضمن لفة مريحة ودائمة',
+      'العناية: ينصح بالغسيل الجاف للحفاظ على بريق خامات الستان والحرير'
+    ],
+    sizes: ['قياس موحد'],
+    colors: [
+      { name: 'ذهبي غباري / نود روز', hex: '#e3c2bc' },
+      { name: 'برونز ميتاليك / فحمي', hex: '#a68c7e' }
+    ],
+    rating: 4.9,
+    inStock: true,
+    isBestSeller: false
+  },
+  {
+    id: 'l22-dress-elegant-evening',
+    name: 'فستان السهرة التركي "سيرين" المخملي الفاخر',
+    category: 'dresses',
+    price: 16500,
+    originalPrice: 19000,
+    image: 'https://images.unsplash.com/photo-1566174053879-31528523f8ae?w=600&auto=format&fit=crop&q=80',
+    images: [
+      'https://images.unsplash.com/photo-1566174053879-31528523f8ae?w=600&auto=format&fit=crop&q=80'
+    ],
+    description: 'إبداع فني مطلي بأناقة سيدي بلعباس الفخمة، فستان مخملي حريري (Velvet) محبوك بقصة فكتورية ممتازة تزينه تفاصيل ياقة مذهبة مطرزة يدوياً للمناسبات والأفراح الخاصة.',
+    details: [
+      'الخامة: مخمل ليكرا تركي عالي المطاطية مع مظهر غني وفخم',
+      'الأكمام: أكمام جولييت الطويلة بأطراف مطرزة يدوياً',
+      'اللمسة الخاصة: قصة محتشمة وطول يتناسب مع خطى فخامة Lock 22',
+      'قصة تبرز القوام المعتدل بأناقة متناهية'
+    ],
+    sizes: ['40', '42', '44', '46'],
+    colors: [
+      { name: 'أسود ليلي ملكي', hex: '#1c1c1c' },
+      { name: 'أحمر قرمزي عميق', hex: '#7a1f2d' },
+      { name: 'وردي خشبي دافئ', hex: '#b38b82' }
+    ],
+    rating: 5.0,
+    inStock: true,
+    isNew: false,
+    isBestSeller: true
+  },
+  {
+    id: 'l22-hijab-lace-royal',
+    name: 'شال الدانتيل الملكي الفرنسي المطرز',
+    category: 'hijabs',
+    price: 3900,
+    image: 'https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?w=600&auto=format&fit=crop&q=80',
+    images: [
+      'https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?w=600&auto=format&fit=crop&q=80'
+    ],
+    description: 'لمسة من السحر الباريسي تناسب السيدة الشرقية الوقورة، بدمج الدانتيل الفرنسي الرقيق مع قماش حرير الكريب التركي، لإطلالة تعكس رقي لا يزول.',
+    details: [
+      'التطريز: أطراف مطرزة بدانتيل فرنسي كلاسيكي ناعم',
+      'ثابت ولا ينزلق بفضل دمج نسيج الكريب البارز',
+      'ألوان ناعمة تتماشى بسهولة مع كل الأطقم',
+      'تغليف فاخر يليق بتقديمه كهدية قيمة لوالدتك أو صديقتك الهامة'
+    ],
+    sizes: ['قياس موحد'],
+    colors: [
+      { name: 'وردي مطفأ', hex: '#f0ccd0' },
+      { name: 'أبيض عاجي ناعم', hex: '#faf9f5' },
+      { name: 'أسود معتم غريب', hex: '#000000' }
+    ],
+    rating: 4.8,
+    inStock: true,
+    isNew: true
+  },
+  {
+    id: 'l22-set-chiffon-casual',
+    name: 'طقم ريحانة المودرن - كتان صيفي منسدل لجميع الأوقات',
+    category: 'sets',
+    price: 11000,
+    image: 'https://images.unsplash.com/photo-1601924994987-69e26d50dc26?w=600&auto=format&fit=crop&q=80',
+    images: [
+      'https://images.unsplash.com/photo-1601924994987-69e26d50dc26?w=600&auto=format&fit=crop&q=80'
+    ],
+    description: 'بساطة فائقة لا غنى عنها في خزانة ملابسك اليومية. طقم كاجوال فضفاض بلونين عصريين يمنحك الراحة القصوى طوال اليوم مع الحفاظ التام على الأناقة المستدامة.',
+    details: [
+      'الخامة: كتان تركي غسيل ولبس وناعم جداً على البشرة ومضاد للحرارة',
+      'القصة: تونيك منسدل واسع مع شق جانبي وتفاصيل أزرار خشبية وبنطال استيك مريح جداً',
+      'يسهل تنسيقه بمختلف أنواع الحجابات',
+      'عملي، مريح، وخفيف يناسب الطلعات العائلية والتسوق اليومي'
+    ],
+    sizes: ['38', '40', '42', '44', '46', '48'],
+    colors: [
+      { name: 'طبيعي بيج صخري', hex: '#e1d0be' },
+      { name: 'وردي غباري دافئ', hex: '#d2969b' },
+      { name: 'زيتي رقيق', hex: '#5f634f' }
+    ],
+    rating: 4.6,
+    inStock: true,
+    isBestSeller: true
+  }
+];
+
+export const REVIEWS: Review[] = [
+  {
+    id: 'rev-1',
+    name: 'مريم حداد',
+    rating: 5,
+    comment: 'جودة لا يُعلى عليها إطلاقاً! اشتريت فستان وردة الستان الوردي وبكل صراحة الخامة مبهرة والخياطة متقنة بطريقة تفوق الماركات الأوروبية. والتوصيل كان سريعاً في نفس اليوم هنا في سيدي بلعباس. بالتوفيق لمتجر Lock 22.',
+    date: '2026-05-18',
+    city: 'سيدي بلعباس'
+  },
+  {
+    id: 'rev-2',
+    name: 'فاطمة الزهراء بن علي',
+    rating: 5,
+    comment: 'أفضل محل للملابس المحتشمة والراقية في الغرب الجزائري. رقي كبير في التعامل وخدمة التوصيل سريعة لولاية وهران. الأطقم واسعة ومريحة وتصميماتها غاية في الجودة.',
+    date: '2026-05-24',
+    city: 'وهران'
+  },
+  {
+    id: 'rev-3',
+    name: 'كريمة بوحجر',
+    rating: 5,
+    comment: 'الحجابات جودتها ممتازة، شيفون رقيق وثابت لا ينزلق وسعره مناسب جداً مقارنة بالفخامة والجودة. سأعيد الطلب مرات أخرى بالتأكيد.',
+    date: '2026-05-29',
+    city: 'الجزائر العاصمة'
+  },
+  {
+    id: 'rev-4',
+    name: 'سارة لعموري',
+    rating: 4,
+    comment: 'اشتريت طقم الياسمين بلون أوف وايت، التصميم جداً محتشم ومريح في الحركة والاستعمال اليومي وتواصلهم عبر الواتساب كان في قمة الأخلاق والسرعة.',
+    date: '2026-06-01',
+    city: 'سيدي بلعباس'
+  }
+];
